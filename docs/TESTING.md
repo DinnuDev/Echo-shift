@@ -1,10 +1,10 @@
 # Test results
 
-23 December 2026, version 1.1.0, Chrome for Testing 159 on Linux with software rendering.
+23 December 2026, version 1.1.1, Chrome for Testing 159 on Linux with software rendering.
 
 | Suite | Result |
 |---|---|
-| Unit (Vitest) | 72 of 72 passed |
+| Unit (Vitest) | 74 of 74 passed |
 | Browser (Playwright) | 8 of 8 passed |
 
 **Browser tests**
