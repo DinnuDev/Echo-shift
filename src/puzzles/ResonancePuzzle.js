@@ -1,3 +1,4 @@
+import { block } from '../utils/shapes.js';
 import * as T from 'three';
 import { Puzzle } from './PuzzleManager.js';
 import { arcRing } from './GravityPuzzle.js';
@@ -45,7 +46,7 @@ export class RhythmPuzzle extends Puzzle {
 }
 /** Four Voices: repeat a growing melody. Each voice has its own tone, place, number and shape. */
 export class SequencePuzzle extends Puzzle {
-  constructor(g, o) { super(g, { uses: ['tones'], song: [0, 2, 1, 3, 2], lengths: [3, 4, 5], tones: [220, 277, 330, 415], title: 'Four Voices', ...o }); this.round = 0; const c = this.w.th.accent, geos = [new T.TetrahedronGeometry(0.34), new T.BoxGeometry(0.42, 0.42, 0.42), new T.OctahedronGeometry(0.34), new T.TorusGeometry(0.26, 0.09, 10, 32)]; this.pads = geos.map((geo, i) => { const m = this.add(geo, glowMat(c, 0.7), (i - 1.5) * 1.35, 2.2 + (i % 3 ? 0.35 : 0), 0.0); m.userData.f = 0; return m; }); this.spots = arcRing(3.2, 0.03, c); this.spots.position.set(0, 2.3, -0.5); this.group.add(this.spots); }
+  constructor(g, o) { super(g, { uses: ['tones'], song: [0, 2, 1, 3, 2], lengths: [3, 4, 5], tones: [220, 277, 330, 415], title: 'Four Voices', ...o }); this.round = 0; const c = this.w.th.accent, geos = [new T.TetrahedronGeometry(0.34), block(0.42, 0.42, 0.42), new T.OctahedronGeometry(0.34), new T.TorusGeometry(0.26, 0.09, 10, 32)]; this.pads = geos.map((geo, i) => { const m = this.add(geo, glowMat(c, 0.7), (i - 1.5) * 1.35, 2.2 + (i % 3 ? 0.35 : 0), 0.0); m.userData.f = 0; return m; }); this.spots = arcRing(3.2, 0.03, c); this.spots.position.set(0, 2.3, -0.5); this.group.add(this.spots); }
   focus() { return { pos: this.local(0, 2.7, 6.6), look: this.local(0, 2.2, 0), fov: 46 }; }
   enter() { this.show(); }
   show() { this.mode = 'show'; this.clock = -0.8; this.k = 0; this.g.ui.beatText('Listen'); }
@@ -59,7 +60,7 @@ export class SequencePuzzle extends Puzzle {
 }
 /** Synchrony: strike as the runner crosses the gate. Clap, tap, press or shake: all count the same. */
 export class SyncPuzzle extends Puzzle {
-  constructor(g, o) { super(g, { uses: ['beat'], hits: 9, y: 3.4, R: 1.8, title: 'Synchrony', ...o }); this.a = 0; this.n = 0; this.hub = new T.Group(); this.hub.position.y = this.y; this.group.add(this.hub); const c = this.w.th.accent; const veil = this.add(new T.CircleGeometry(this.R * 1.45, 64), new T.MeshBasicMaterial({ color: '#0b0708', transparent: true, opacity: 0.9 }), 0, 0, -0.25, this.hub); veil.renderOrder = -1; this.add(new T.TorusGeometry(this.R, 0.035, 10, 90), glowMat(c, 0.6), 0, 0, 0, this.hub); this.gates = [0, 1, 2].map((i) => { const a = Math.PI / 2 - (i * Math.PI * 2) / 3, m = this.add(new T.BoxGeometry(0.1, 0.62, 0.1), glowMat('#ffe9c4', 2), Math.cos(a) * this.R, Math.sin(a) * this.R, 0, this.hub); m.rotation.z = a - Math.PI / 2; m.userData = { a, f: 0 }; return m; }); this.run = this.add(new T.IcosahedronGeometry(0.16, 3), glowMat('#fff', 2.6), 0, 0, 0, this.hub); this.arc = arcRing(this.R * 0.7, 0.04, c); this.hub.add(this.arc); this.judged = -1; }
+  constructor(g, o) { super(g, { uses: ['beat'], hits: 9, y: 3.4, R: 1.8, title: 'Synchrony', ...o }); this.a = 0; this.n = 0; this.hub = new T.Group(); this.hub.position.y = this.y; this.group.add(this.hub); const c = this.w.th.accent; const veil = this.add(new T.CircleGeometry(this.R * 1.45, 64), new T.MeshBasicMaterial({ color: '#0b0708', transparent: true, opacity: 0.9 }), 0, 0, -0.25, this.hub); veil.renderOrder = -1; this.add(new T.TorusGeometry(this.R, 0.035, 10, 90), glowMat(c, 0.6), 0, 0, 0, this.hub); this.gates = [0, 1, 2].map((i) => { const a = Math.PI / 2 - (i * Math.PI * 2) / 3, m = this.add(block(0.1, 0.62, 0.1), glowMat('#ffe9c4', 2), Math.cos(a) * this.R, Math.sin(a) * this.R, 0, this.hub); m.rotation.z = a - Math.PI / 2; m.userData = { a, f: 0 }; return m; }); this.run = this.add(new T.IcosahedronGeometry(0.16, 3), glowMat('#fff', 2.6), 0, 0, 0, this.hub); this.arc = arcRing(this.R * 0.7, 0.04, c); this.hub.add(this.arc); this.judged = -1; }
   focus() { return { pos: this.local(0, this.y - 0.4, 7.6), look: this.local(0, this.y - 0.1, 0), fov: 46 }; }
   enter() { this.a = -1; this.judged = -1; }
   get speed() { return (1.35 + this.n * 0.11) * (this.g.s.assist ? 0.65 : 1); }

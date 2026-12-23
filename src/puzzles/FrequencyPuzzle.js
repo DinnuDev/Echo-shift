@@ -1,3 +1,4 @@
+import { block } from '../utils/shapes.js';
 import * as T from 'three';
 import { Puzzle } from './PuzzleManager.js';
 import { arcRing } from './GravityPuzzle.js';
@@ -27,7 +28,7 @@ export class TracePuzzle extends Puzzle {
 }
 /** The Scattered Sign: fragments that only make sense from one direction. */
 export class HologramPuzzle extends Puzzle {
-  constructor(g, o) { super(g, { uses: ['orbit', 'tilt', 'twist'], y: 2.35, title: 'The Scattered Sign', ...o }); this.hub = new T.Group(); this.hub.position.y = this.y; this.group.add(this.hub); this.spin = new T.Group(); this.hub.add(this.spin); const mat = (this.mat = hologramMaterial(this.w.th.accent, { a: 1 })), seg = (a0, a1, r, z) => { const m = this.add(new T.TorusGeometry(r, 0.05, 10, 24, a1 - a0), mat, 0, 0, z, this.spin); m.rotation.z = a0; }, bar = (x, y, w, h, z) => this.add(new T.BoxGeometry(w, h, 0.09), mat, x, y, z, this.spin);
+  constructor(g, o) { super(g, { uses: ['orbit', 'tilt', 'twist'], y: 2.35, title: 'The Scattered Sign', ...o }); this.hub = new T.Group(); this.hub.position.y = this.y; this.group.add(this.hub); this.spin = new T.Group(); this.hub.add(this.spin); const mat = (this.mat = hologramMaterial(this.w.th.accent, { a: 1 })), seg = (a0, a1, r, z) => { const m = this.add(new T.TorusGeometry(r, 0.05, 10, 24, a1 - a0), mat, 0, 0, z, this.spin); m.rotation.z = a0; }, bar = (x, y, w, h, z) => this.add(block(w, h, 0.09), mat, x, y, z, this.spin);
     seg(0.2, 1.9, 1.05, 0.8); seg(2.2, 3.9, 1.05, -0.7); seg(4.2, 6.1, 1.05, 0.15); seg(0.6, 2.5, 0.66, -0.95); seg(3.1, 5.6, 0.66, 0.6); bar(0, 0.28, 0.1, 0.5, 0.95); bar(0, -0.3, 0.1, 0.46, -0.4); bar(-0.28, 0, 0.44, 0.1, 0.3); bar(0.3, 0, 0.44, 0.1, -0.85); // depth offsets do the scattering
     this.q = new T.Quaternion().setFromEuler(new T.Euler(0.75, -1.15, 0.5)); this.spin.quaternion.copy(this.q); this.arc = arcRing(1.3, 0.02, this.w.th.accent); this.arc.position.z = -0.2; this.hub.add(this.arc); this.held = 0; }
   focus() { return { pos: this.local(0, this.y + 0.02, 5), look: this.local(0, this.y, 0), fov: 44 }; }
