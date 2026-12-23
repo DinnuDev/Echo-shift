@@ -1,5 +1,7 @@
 # Echo Shift
 
+**Play it: https://echo-shift.onrender.com**
+
 *The World Responds to You.* A third-person 3D puzzle adventure for the browser. Lean, turn, shake, clap, hum and draw on a phone, or play all of it with a keyboard and mouse.
 
 Five chapters, thirteen kinds of puzzle, fifteen hidden memories and two endings. Vite, Three.js (WebGL 2), Web Audio and IndexedDB, with no backend.
@@ -20,7 +22,7 @@ Phones only allow motion, microphone, camera and offline play on **https** (or l
 ## Test it
 
 ```bash
-npm test                          # 72 unit tests (Vitest)
+npm test                          # 74 unit tests (Vitest)
 npx playwright install chromium   # once
 npm run build && npm run test:e2e # 8 browser tests (Playwright)
 ```
@@ -92,6 +94,8 @@ What each browser is documented to offer. **None of this has been confirmed on p
 `npm run assets` rebuilds every model, texture and icon from code. It needs Python 3.13 with `pip install bpy numpy scipy pillow`, then Node. The results are committed, so a normal build doesn't need it.
 
 ## What's new in 1.1
+
+**1.1.1:** automatic quality now steps down on slow devices, and the menu says so when the browser isn't using a graphics card.
 
 New polygon art throughout, modelled in Blender by `scripts/build_blender.py`:
 
