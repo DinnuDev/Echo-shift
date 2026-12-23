@@ -6,7 +6,7 @@ import { MAZES } from '../../src/puzzles/GravityPuzzle.js';
 import { GameState } from '../../src/game/GameState.js';
 import { WorldManager } from '../../src/world/WorldManager.js';
 import { CharacterController } from '../../src/player/CharacterController.js';
-import { PerformanceManager } from '../../src/utils/PerformanceManager.js';
+import { PerformanceManager, autoPreset } from '../../src/utils/PerformanceManager.js';
 let n = 0; const mk = () => new SaveManager(indexedDB, 'test' + n++).open(); const at = (chapter, step) => ({ ...freshSave(), chapter, step, unlocked: chapter });
 describe('saves', () => {
   it('round-trips through IndexedDB, including after reopening', async () => { const name = 'reopen', a = await new SaveManager(indexedDB, name).open(); expect(await a.save({ ...at(2, 3), shards: ['a1'] })).toBe(true); const b = await new SaveManager(indexedDB, name).open(), d = await b.load(); expect([d.chapter, d.step, d.shards]).toEqual([2, 3, ['a1']]); });
@@ -31,5 +31,7 @@ describe('movement', () => {
 });
 describe('game state and performance', () => {
   it('refuses impossible transitions', () => { const s = new GameState(); expect(s.go('paused')).toBe(false); expect(s.go('menu')).toBe(true); expect(s.go('play')).toBe(true); expect(s.go('paused')).toBe(true); });
+  it('reacts to very slow frames, and asks for a lower preset when resolution is not enough', () => { let asked = 0; const p = new PerformanceManager(() => {}, 55, () => asked++); for (let i = 0; i < 12; i++) p.frame(0.9); expect(p.scale).toBe(0.5); expect(p.fps).toBeLessThan(2); expect(asked).toBeGreaterThan(0); p.reset(); p.frame(60); expect(p.t).toBe(0); });
+  it('picks the lowest preset when there is no graphics card', () => { const pc = { navigator: { hardwareConcurrency: 8 }, matchMedia: () => ({ matches: true }) }; expect(autoPreset(pc, 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)')).toBe('lowest'); expect(autoPreset(pc, 'Google SwiftShader')).toBe('lowest'); expect(autoPreset(pc, 'ANGLE (NVIDIA GeForce RTX 3060)')).toBe('high'); });
   it('lowers resolution when slow, and recovers carefully', () => { const p = new PerformanceManager(() => {}); for (let i = 0; i < 200; i++) p.frame(1 / 25); const low = p.scale; expect(low).toBeLessThan(0.8); for (let i = 0; i < 1500; i++) p.frame(1 / 60); expect(p.scale).toBeGreaterThan(low); });
 });
