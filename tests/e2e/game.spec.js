@@ -33,6 +33,11 @@ test('a refused microphone leaves the game playable', async ({ page }) => { awai
 test('offline: every chapter loads after the first visit', async ({ page, context }) => {
   await open(page); await page.waitForFunction(() => echo.ui.offlineReady, null, { timeout: 60000 }); await context.setOffline(true); await open(page); await expect(page.locator('.menu')).toContainText('offline'); const ok = await page.evaluate(async () => { echo.s.sensorFree = true; const r = []; for (let i = 0; i < 5; i++) { await echo.load(i, 1); r.push(echo.chapter.index); } return r; }); expect(ok).toEqual([0, 1, 2, 3, 4]); await context.setOffline(false);
 });
+test('computers get the dense models in the background, and keep them offline', async ({ page, context }) => {
+  await open(page); await page.waitForFunction(() => echo.ui.offlineReady, null, { timeout: 60000 }); expect(await page.evaluate(() => echo.world.cells.some((c) => c.hi))).toBe(false); // the light set only
+  const dense = async () => { await page.evaluate(() => { echo.s.quality = 'high'; echo.render = () => {}; echo.applyGraphics(); }); await page.waitForFunction(() => echo.world.cells.some((c) => c.hi), null, { timeout: 60000 }); return page.evaluate(() => { echo.world.lod(echo.body.p); const n = echo.world.cells.filter((c) => c.near); return n.length > 0 && n.every((c) => c.hi.every((m) => m.visible) && c.lo.every((m) => !m.visible)); }); };
+  expect(await dense()).toBe(true); await page.waitForFunction(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).filter((r) => /kit-[ab]-hi/.test(r.url)).length === 2))).some(Boolean)); await context.setOffline(true); await open(page); expect(await dense()).toBe(true); await context.setOffline(false);
+});
 test.describe('phone', () => {
   const { defaultBrowserType, ...phone } = devices['Pixel 7']; test.use(phone);
   test('starting a game goes full screen in landscape, and the menu offers installation', async ({ page }) => {
