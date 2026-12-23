@@ -50,12 +50,12 @@ export const glowMat = (color, k = 1.8, opt = {}) => new T.MeshBasicMaterial({ c
 export function hologramMaterial(color, opt = {}) {
   return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uTime: U.uTime, c: { value: new T.Color(color) }, a: { value: opt.a ?? 1 } },
     vertexShader: 'varying vec3 n, v; varying vec3 w; void main(){ vec4 m = modelMatrix * vec4(position,1.); w = m.xyz; n = normalize(mat3(modelMatrix) * normal); v = normalize(cameraPosition - w); gl_Position = projectionMatrix * viewMatrix * m; }',
-    fragmentShader: 'uniform float uTime, a; uniform vec3 c; varying vec3 n, v, w; void main(){ float f = pow(1. - abs(dot(normalize(n), normalize(v))), 1.6); float s = .6 + .4 * sin(w.y * 70. - uTime * 5.); float g = step(.985, fract(sin(floor(w.y * 14. + uTime * 3.)) * 437.5)); gl_FragColor = vec4(c * (f * 1.6 + .22) * (s + g), a); }' });
+    fragmentShader: 'uniform float uTime, a; uniform vec3 c; varying vec3 n, v, w; void main(){ float f = pow(1. - abs(dot(normalize(n), normalize(v))), 1.6); float s = .6 + .4 * sin(w.y * 70. - uTime * 5.); float g = step(.985, fract(sin(floor(w.y * 14. + uTime * 3.)) * 437.5)); gl_FragColor = vec4(c * (f * 1.6 + .22) * (s + g), a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
 }
 export function shaftMaterial(color, k = 0.16) {
   return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uTime: U.uTime, c: { value: new T.Color(color) }, k: { value: k } },
     vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 m = modelMatrix * vec4(position,1.); n = normalize(mat3(modelMatrix)*normal); v = normalize(cameraPosition - m.xyz); gl_Position = projectionMatrix * viewMatrix * m; }',
-    fragmentShader: 'uniform float uTime, k; uniform vec3 c; varying vec2 u; varying vec3 n, v; void main(){ float e = pow(abs(dot(normalize(n), normalize(v))), 1.7); float b = .7 + .3 * sin(u.x * 50. + uTime * .3) * sin(u.x * 23. - uTime * .2); gl_FragColor = vec4(c * e * b * k * smoothstep(0., .35, u.y) * (.35 + .65 * u.y), 1.); }' });
+    fragmentShader: 'uniform float uTime, k; uniform vec3 c; varying vec2 u; varying vec3 n, v; void main(){ float e = pow(abs(dot(normalize(n), normalize(v))), 1.7); float b = .7 + .3 * sin(u.x * 50. + uTime * .3) * sin(u.x * 23. - uTime * .2); gl_FragColor = vec4(c * e * b * k * smoothstep(0., .35, u.y) * (.35 + .65 * u.y), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
 }
 /** Painted sky: three-colour gradient, soft cloud shelves, sun glow, stars, and a ringed planet. */
 export function skyMaterial(top, mid, low, o = {}) {
@@ -70,5 +70,8 @@ export function skyMaterial(top, mid, low, o = {}) {
         float disc = smoothstep(1., .985, l); vec3 N = vec3(v, sqrt(max(0., 1. - l * l))); float lit = clamp(dot(N, normalize(vec3(-.55, .6, .5))), 0., 1.); float band = .88 + .12 * sin((v.y * .94 - v.x * .34) * 17. + sin(v.x * 3.) * .8); vec3 pcol = mix(c * .8, pc * band, .42 + .56 * lit); if (!front) c = mix(c, pc, ring * .5); c = mix(c, pcol, disc * .9); if (front) c = mix(c, pc * 1.04, ring * .62); } }
       float sg = max(0., dot(q, sd)); c += sc * (pow(sg, 5.) * .12 + pow(sg, 90.) * .4);
       vec3 cq = vec3(q.x * 3.2 + uTime * .004, y * 11., q.z * 3.2); float cl = n(cq) * .62 + n(cq * 2.4) * .38; float shelf = smoothstep(.5, .62, cl) * smoothstep(-.32, -.02, y) * smoothstep(.5, .1, y); c = mix(c, mix(b, vec3(1.), .38), shelf * .42);
-      gl_FragColor = vec4(min(c, vec3(.96)), 1.); }` });
+      gl_FragColor = vec4(min(c, vec3(.96)), 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` });
 }
