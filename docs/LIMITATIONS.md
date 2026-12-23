@@ -13,6 +13,8 @@
 - *Dialogue* is subtitled, with wordless tones for voices. There is no recorded speech.
 
 **Behaviour to know about**
+- iPhones and iPads don't allow a web game to lock the screen to landscape. The game shows a short tip instead.
+- An update waits until the player is at the menu, or until the game is next opened.
 - A change of graphics quality takes full effect at the next chapter load.
 - Loud speakers can leak into the microphone. The game lowers its music and ignores the microphone just after its own sounds, but headphones work best.
 - Progress lives in one browser on one device. Clearing site data erases it.

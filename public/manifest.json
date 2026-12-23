@@ -1,1 +1,54 @@
-{ "id": "./", "name": "Echo Shift", "short_name": "Echo Shift", "description": "A third-person puzzle adventure that listens, leans and turns with your phone.", "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any", "background_color": "#0a1416", "theme_color": "#0a1416", "categories": ["games", "entertainment"], "icons": [ { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }
+{
+  "id": "./",
+  "name": "Echo Shift",
+  "short_name": "Echo Shift",
+  "description": "A third-person puzzle adventure that listens, leans and turns with your phone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#0a1416",
+  "theme_color": "#0a1416",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/wide.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "AURA in the hall of pylons"
+    },
+    {
+      "src": "screenshots/phone.jpg",
+      "sizes": "1280x640",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "The Unmoored Stair, played on a phone"
+    }
+  ]
+}

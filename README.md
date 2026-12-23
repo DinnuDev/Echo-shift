@@ -22,9 +22,9 @@ Phones only allow motion, microphone, camera and offline play on **https** (or l
 ## Test it
 
 ```bash
-npm test                          # 74 unit tests (Vitest)
+npm test                          # 82 unit tests (Vitest)
 npx playwright install chromium   # once
-npm run build && npm run test:e2e # 8 browser tests (Playwright)
+npm run build && npm run test:e2e # 10 browser tests (Playwright)
 ```
 
 To use a browser that's already installed, set `CHROME_PATH`. Results from the last run are in [docs/TESTING.md](docs/TESTING.md), with a checklist for physical phones.
@@ -33,7 +33,7 @@ To use a browser that's already installed, set `CHROME_PATH`. Results from the l
 
 1. Push this folder to the `main` branch of a GitHub repository.
 2. In Render, choose **New > Blueprint** and pick the repository. `render.yaml` sets the build command, the `dist` folder, https headers and the SPA fallback.
-3. Every push to `main` redeploys. Players see "A new version is ready" and choose when to update.
+3. Every push to `main` redeploys. Installed copies and open pages update themselves; see below.
 
 By hand: **New > Static Site**, build command `npm ci && npm run build`, publish directory `dist`. Paths are relative, so any static host works, subfolders included.
 
@@ -93,7 +93,20 @@ What each browser is documented to offer. **None of this has been confirmed on p
 
 `npm run assets` rebuilds every model, texture and icon from code. It needs Python 3.13 with `pip install bpy numpy scipy pillow`, then Node. The results are committed, so a normal build doesn't need it.
 
-## What's new in 1.1
+## Installing, landscape and updates
+
+- **Install:** choose **Install the game** in the menu. Chrome and Edge install in one tap. On an iPhone or iPad, open the page in Safari, tap Share, then **Add to Home Screen**.
+- **Landscape:** the installed app opens in landscape on Android. In an Android browser, starting a game goes full screen and locks to landscape. iPhones don't let web pages lock the screen, so there the game suits whichever way it's held. Players can switch to **Follow the device** in Settings > Graphics.
+- **Updates:** the game looks for a new version when it opens, when it comes back to the front, and every 15 minutes. It downloads quietly, then applies itself at the menu, never during play. Saves are kept. The menu shows the version number.
+- **Releasing:** raise `version` in `package.json` and merge to `main`. Prefer one merge to several uploads, because each push is a release.
+
+## What's new
+
+### 1.2
+
+Landscape by default, installable from the menu on every device, and automatic updates.
+
+### 1.1
 
 **1.1.1:** automatic quality now steps down on slow devices, and the menu says so when the browser isn't using a graphics card.
 

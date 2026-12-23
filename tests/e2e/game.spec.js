@@ -1,5 +1,6 @@
 import { test, expect, devices } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createServer } from 'node:http';
 const BOT = readFileSync(new URL('./bot.js', import.meta.url), 'utf8');
 const open = async (page, q = '') => { const errors = []; page.on('pageerror', (e) => errors.push(e.message)); await page.goto(`/?dev&still&quality=low${q}`); await page.waitForFunction(() => globalThis.echo?.state.is('menu'), null, { timeout: 120000 }); await page.evaluate(() => { document.querySelector('#view').style.visibility = 'hidden'; }); return errors; };
 
@@ -34,8 +35,19 @@ test('offline: every chapter loads after the first visit', async ({ page, contex
 });
 test.describe('phone', () => {
   const { defaultBrowserType, ...phone } = devices['Pixel 7']; test.use(phone);
+  test('starting a game goes full screen in landscape, and the menu offers installation', async ({ page }) => {
+    await page.addInitScript(() => { globalThis.calls = []; Element.prototype.requestFullscreen = async () => { calls.push('fullscreen'); }; ScreenOrientation.prototype.lock = async (o) => { calls.push(o); }; }); await open(page); await expect(page.getByRole('button', { name: 'Install the game' })).toBeVisible(); await page.getByRole('button', { name: 'New game' }).tap(); await page.waitForFunction(() => calls.length === 2); expect(await page.evaluate(() => calls)).toEqual(['fullscreen', 'landscape']);
+  });
   test('on-screen stick and buttons work, and nothing overflows', async ({ page }) => {
     await open(page); await page.evaluate(async () => { echo.sensors.asked.add('motion'); echo.s.sensorFree = true; await echo.load(0, 2); echo.skipCine(); echo.ui.skipDialogue(); echo.ui.setTouch(true); echo.update(1 / 60); }); await expect(page.locator('.pads')).toBeVisible(); const cdp = await page.context().newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] }); const z = await page.evaluate(() => echo.body.p.z); await T('touchStart', 90, 700); await T('touchMove', 90, 640); await page.evaluate(() => { for (let i = 0; i < 60; i++) echo.update(1 / 60); }); await T('touchEnd'); expect(z - (await page.evaluate(() => echo.body.p.z))).toBeGreaterThan(2);
     for (const vp of [{ width: 360, height: 640 }, { width: 412, height: 915 }, { width: 844, height: 390 }]) { await page.setViewportSize(vp); const bad = await page.evaluate(() => { echo.update(1 / 60); return [...document.querySelectorAll('.pads button, .pause, .task')].filter((e) => { if (e.hidden) return false; const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || (e.tagName === 'BUTTON' && Math.min(r.width, r.height) < 44); }).map((e) => e.className); }); expect(bad, JSON.stringify(vp)).toEqual([]); }
   });
+});
+test('a new release installs itself at the menu, but never during play', async ({ page }) => {
+  const files = new Map(), walk = (d) => readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = `${d}/${f.name}`; f.isDirectory() ? walk(p) : files.set(p.slice(4), readFileSync(p)); }); walk('dist'); let release = 'one'; const type = { js: 'text/javascript', css: 'text/css', html: 'text/html', json: 'application/json', webp: 'image/webp', png: 'image/png' };
+  const server = createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; let b = files.get(p); if (!b) { r.writeHead(404).end(); return; } if (p === '/index.html') b = String(b).replace('<body>', `<body data-release="${release}">`); if (p === '/service-worker.js') b = String(b).replace(/echo-shift-(\w{10})/, `echo-shift-$1${release}`); r.writeHead(200, { 'Content-Type': type[p.split('.').at(-1)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' }).end(b); }); await new Promise((r) => server.listen(4199, r));
+  try {
+    await page.goto('http://localhost:4199/?dev&still&quality=low'); await page.waitForFunction(() => globalThis.echo?.ui.offlineReady, null, { timeout: 60000 }); await page.evaluate(async () => { echo.s.sensorFree = true; await echo.load(0, 1); }); release = 'two'; await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); }); await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting); await page.waitForTimeout(3500); expect(await page.evaluate(() => [document.body.dataset.release, echo.state.now])).toEqual(['one', 'play']);
+    await page.evaluate(() => { echo.load(-1); }); await page.waitForFunction(() => document.body?.dataset.release === 'two' && globalThis.echo?.state.is('menu'), null, { timeout: 60000 }); await expect(page.locator('.menu')).toContainText('Updated to version');
+  } finally { server.close(); }
 });
