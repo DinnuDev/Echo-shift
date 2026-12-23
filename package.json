@@ -1,6 +1,6 @@
 {
   "name": "echo-shift",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "ECHO SHIFT: a sensor-driven third-person puzzle adventure for the browser.",
