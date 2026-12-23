@@ -2,7 +2,7 @@
 
 **Not yet verified**
 - No physical phone has run the game. Motion, microphone, camera, vibration and iOS behaviour were tested with simulated input only. Tilt and rotation directions in landscape deserve the first look.
-- Frame rate is unmeasured on real graphics hardware. On a Windows PC without graphics acceleration it reaches roughly 10 frames a second at best, even on Lowest. The heaviest view measured is about 330,000 triangles and 240 draw calls, before shadow and reflection passes. That is more draw calls than the 150 per frame that is comfortable on phones, so check mid-range phones first.
+- Frame rate is unmeasured on real graphics hardware. On a Windows PC without graphics acceleration, the live site ran at 21 to 32 frames a second on Lowest. The heaviest view measured is about 330,000 triangles and 240 draw calls, before shadow and reflection passes. That is more draw calls than the 150 per frame that is comfortable on phones, so check mid-range phones first.
 - The sound was checked for errors and clipping, not by ear.
 
 **Differences from the brief**
