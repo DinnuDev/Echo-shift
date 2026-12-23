@@ -11,3 +11,6 @@ export class Emitter {
   emit(e, ...a) { this.#m.get(e)?.forEach((f) => f(...a)); }
   clear() { this.#m.clear(); }
 }
+/** Critically damped spring: reaches its goal in roughly 2T seconds with no overshoot and no sudden change of speed. s.v holds its velocity. */
+export function spring(x, goal, s, T, dt) { const w = 2 / T, q = w * dt, e = 1 / (1 + q + 0.48 * q * q + 0.235 * q * q * q), d = x - goal, t = (s.v + w * d) * dt; s.v = (s.v - w * t) * e; return goal + (d + t) * e; }
+export const springAngle = (a, b, s, T, dt) => spring(a, a + wrapPi(b - a), s, T, dt);

@@ -4,7 +4,7 @@ import { glowMat } from '../Materials.js';
 import { AttunePuzzle, TiltMazePuzzle } from '../../puzzles/GravityPuzzle.js';
 import { damp, dampAngle } from '../../utils/util.js';
 const N = -Math.PI / 2, S = Math.PI / 2;
-export const THEME = { accent: '#5fe6d6', stone: '#7d8279', metal: '#f0d2a0', floor: '#7f8078', leaf: '#1f9a72', moss: '#27684a', hemi: ['#a9dcd8', '#3e3a34', 0.72], key: ['#ffd29a', 3.5, [-0.55, 0.8, 0.45]], fog: ['#86b3ac', 0.0098], sky: ['#1f7f95', '#f0c49a', '#4f8f8c'], planet: [0.36, '#d6efe6'], envI: 0.5 };
+export const THEME = { accent: '#5fe6d6', stone: '#7d8279', metal: '#f0d2a0', floor: '#7f8078', leaf: '#4c9a48', moss: '#3f6e36', hemi: ['#a9dcd8', '#3e3a34', 0.72], key: ['#ffd29a', 3.5, [-0.55, 0.8, 0.45]], fog: ['#86b3ac', 0.0098], sky: ['#1f7f95', '#f0c49a', '#4f8f8c'], planet: [0.36, '#d6efe6'], envI: 0.5 };
 /** Awakening: a cold chamber, a warm light, and the first things that answer when you move. */
 export default class Awakening extends Chapter {
   build() {

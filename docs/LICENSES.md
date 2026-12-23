@@ -4,7 +4,7 @@ Everything you see and hear was made for this game, by code in this repository. 
 
 | Asset | Source |
 |---|---|
-| Models (`kit.glb`, `aura.glb`) | `scripts/build_blender.py` (Blender), finished by `scripts/build-models.mjs` and `scripts/sdf.mjs` |
+| Models (`kit-a-hi`, `kit-b-hi`, `kit-lo`, `aura-hi`, `aura-lo`) | `scripts/build_blender.py` (Blender), finished by `scripts/build-models.mjs` and `scripts/sdf.mjs` |
 | Textures and icons | `scripts/build-textures.py` |
 | Music, effects, voices | Synthesised while playing, `src/audio/AudioManager.js` |
 | Story and dialogue | `src/game/story.js` |

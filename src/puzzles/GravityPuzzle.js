@@ -1,3 +1,4 @@
+import { block } from '../utils/shapes.js';
 import * as T from 'three';
 import { Puzzle } from './PuzzleManager.js';
 import { glowMat, materials } from '../world/Materials.js';
@@ -22,8 +23,8 @@ export const MAZES = {
 };
 export class TiltMazePuzzle extends Puzzle {
   constructor(g, o) {
-    super(g, { uses: ['tilt'], maze: 'spark', title: 'The Leaning Table', ...o }); const M = (this.map = MAZES[this.maze]), n = M.length, c = (this.c = 2.3 / n), a = this.w.th.accent; this.n = n; this.board = new T.Group(); this.board.position.y = 1.15; this.group.add(this.board); this.add(new T.BoxGeometry(2.36, 0.08, 2.36), new T.MeshStandardMaterial({ color: '#141c1b', roughness: 0.22, metalness: 0.6 }), 0, -0.04, 0, this.board);
-    const cells = []; M.forEach((row, z) => [...row].forEach((ch, x) => { if (ch === '#') cells.push([x, z]); if (ch === 'S') this.start = [x, z]; if (ch === 'G') this.goal = [x, z]; })); const im = new T.InstancedMesh(new T.BoxGeometry(c * 1.0, 0.13, c * 1.0), metal(), cells.length); cells.forEach(([x, z], i) => im.setMatrixAt(i, new T.Matrix4().makeTranslation(this.cx(x), 0.065, this.cx(z)))); im.castShadow = im.receiveShadow = true; this.board.add(im);
+    super(g, { uses: ['tilt'], maze: 'spark', title: 'The Leaning Table', ...o }); const M = (this.map = MAZES[this.maze]), n = M.length, c = (this.c = 2.3 / n), a = this.w.th.accent; this.n = n; this.board = new T.Group(); this.board.position.y = 1.15; this.group.add(this.board); this.add(block(2.36, 0.08, 2.36), new T.MeshStandardMaterial({ color: '#141c1b', roughness: 0.22, metalness: 0.6 }), 0, -0.04, 0, this.board);
+    const cells = []; M.forEach((row, z) => [...row].forEach((ch, x) => { if (ch === '#') cells.push([x, z]); if (ch === 'S') this.start = [x, z]; if (ch === 'G') this.goal = [x, z]; })); const im = new T.InstancedMesh(block(c * 1.0, 0.13, c * 1.0), metal(), cells.length); cells.forEach(([x, z], i) => im.setMatrixAt(i, new T.Matrix4().makeTranslation(this.cx(x), 0.065, this.cx(z)))); im.castShadow = im.receiveShadow = true; this.board.add(im);
     this.seeds = []; M.forEach((row, z) => [...row].forEach((ch, x) => { if (ch === '*') { const m = this.add(new T.OctahedronGeometry(c * 0.2), glowMat('#ffd9a0', 2.4), this.cx(x), 0.1, this.cx(z), this.board); this.seeds.push({ x, z, m, got: false }); } })); this.sock = this.add(new T.TorusGeometry(c * 0.32, 0.016, 8, 40).rotateX(Math.PI / 2), glowMat(a, 2), this.cx(this.goal[0]), 0.02, this.cx(this.goal[1]), this.board); this.R = c * 0.28; this.ball = this.add(new T.IcosahedronGeometry(this.R, 3), glowMat('#fff', 2), 0, 0, 0, this.board); this.reset();
   }
   cx(i) { return (i - (this.n - 1) / 2) * this.c; }

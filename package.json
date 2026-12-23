@@ -1,6 +1,6 @@
 {
   "name": "echo-shift",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "ECHO SHIFT: a sensor-driven third-person puzzle adventure for the browser.",
@@ -9,7 +9,7 @@
     "build": "vite build",
     "build:embed": "vite build && node scripts/build-embed.mjs",
     "preview": "vite preview --port 4173 --host",
-    "assets": "python3 scripts/build-textures.py && python3 scripts/build_blender.py && node scripts/build-models.mjs",
+    "assets": "python3 scripts/build-textures.py && python3 scripts/build_blender.py lo && node scripts/build-models.mjs lo && python3 scripts/build_blender.py hi && node scripts/build-models.mjs hi",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:all": "vitest run && vite build && playwright test"

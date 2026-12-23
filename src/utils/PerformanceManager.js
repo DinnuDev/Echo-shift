@@ -1,8 +1,10 @@
 import { clamp } from './util.js';
+// detail: metres within which the dense models are drawn (0 = never fetch them). grade: final colour pass.
 export const PRESETS = {
-  lowest: { simple: true, bloom: false, shadows: 0, reflections: 0, particles: 0.15, pixelRatio: 0.4, msaa: 0 }, // for computers drawing without a graphics card
-  low: { bloom: false, shadows: 0, reflections: 0, particles: 0.4, pixelRatio: 1, msaa: 0 }, medium: { bloom: true, shadows: 1024, reflections: 0, particles: 0.7, pixelRatio: 1.25, msaa: 0 },
-  high: { bloom: true, shadows: 1536, reflections: 512, particles: 1, pixelRatio: 1.5, msaa: 4 }, ultra: { bloom: true, shadows: 2048, reflections: 1024, particles: 1.4, pixelRatio: 2, msaa: 4 },
+  lowest: { simple: true, bloom: false, shadows: 0, reflections: 0, particles: 0.15, pixelRatio: 0.38, msaa: 0, detail: 0 }, // for computers drawing without a graphics card
+  low: { bloom: false, shadows: 0, reflections: 0, particles: 0.4, pixelRatio: 1, msaa: 0, detail: 0 }, medium: { bloom: true, shadows: 1024, reflections: 0, particles: 0.7, pixelRatio: 1.25, msaa: 0, detail: 0, grade: true },
+  high: { bloom: true, shadows: 2048, reflections: 512, particles: 1, pixelRatio: 1.5, msaa: 4, detail: 15, grade: true, ao: true },
+  ultra: { bloom: true, shadows: 4096, reflections: 1024, particles: 1.6, pixelRatio: 2, msaa: 4, detail: 34, grade: true, ao: true },
 };
 /** True when the browser draws 3D on the processor, because it has no graphics card to use or acceleration is off. */
 export function isSoftware(name) { return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name ?? ''); }

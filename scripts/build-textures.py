@@ -25,28 +25,37 @@ def save(a, name, q=86):
     a = np.clip(a * 255, 0, 255).astype(np.uint8)
     Image.fromarray(a).save(f'{OUT}/textures/{name}.webp', quality=q, method=6)
 
-# ---- stone: chiselled planes with a few hairline cracks. The colour comes from the models and the lighting.
+# ---- stone: weathered limestone: grain, pits, faint bedding and a few hairline cracks. Colour comes from the models and lighting.
 from scipy.spatial import cKDTree
-N = 512
+from scipy.ndimage import gaussian_filter
+N = 1024
 mid, fine = noise(N, 1.3, 4), noise(N, .6, 20)
-pts = rng.random((46, 2)) * N; gy, gx = np.mgrid[0:N, 0:N]
-wob = np.stack([gx + 7 * noise(N, 1.8, 3), gy + 7 * noise(N, 1.8, 3)], -1) % N
+pts = rng.random((30, 2)) * N; gy, gx = np.mgrid[0:N, 0:N]
+wob = np.stack([gx + 16 * noise(N, 1.8, 3), gy + 16 * noise(N, 1.8, 3)], -1) % N
 d, ix = cKDTree(pts, boxsize=N).query(wob.reshape(-1, 2), k=2); edge = (d[:, 1] - d[:, 0]).reshape(N, N); cell = ix[:, 0].reshape(N, N)
-crack = np.exp(-(edge / 2.0) ** 2) * np.clip(noise(N, 1.6, 2) * .9 + .1, 0, 1); tone = rng.uniform(-1, 1, 46)[cell]
-v = .9 + .035 * tone + .018 * mid + .012 * fine - .34 * crack
-save(np.clip(v, 0, 1)[..., None] * np.array([1., 1., .99]), 'stone_a')
-tilt = rng.uniform(-.13, .13, (46, 2))[cell]; nn = normal(.25 * mid + .1 * fine - 2.2 * crack, .2) * 2 - 1; nn[..., :2] += tilt; nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
-save(nn * .5 + .5, 'stone_n', 90)
-rough = np.clip(.82 + .04 * tone + .1 * crack, 0, 1)
+crack = np.exp(-(edge / 2.0) ** 2) * np.clip(noise(N, 1.6, 2) * .9 + .1, 0, 1); blur = lambda a, s: gaussian_filter(a, s, mode='wrap'); big, grain = noise(N, 2.1, 2), noise(N, .15, 90)
+bed = np.sin(np.arange(N)[:, None] / N * 2 * np.pi * 9 + 1.4 * noise(N, 2.0, 2)) ** 3                      # sediment laid down in bands
+pits = np.clip(noise(N, .9, 22) + .7 * noise(N, 1.6, 4) - 2.15, 0, 1) ** .7                                # clusters of ragged pores, not dots
+height = .55 * mid + .16 * fine + .05 * grain + .22 * bed + .5 * big - 1.5 * pits - 2.4 * crack
+hollow = np.clip(blur(height, 14) - height, 0, 3) / 3
+v = .88 + .045 * big + .03 * mid + .02 * fine + .018 * grain + .02 * bed - .3 * crack - .12 * pits - .16 * hollow
+warm = np.clip(.5 + .25 * noise(N, 2.0, 2), 0, 1)[..., None]   # iron staining drifts between warm and cool
+save(np.clip(v, 0, 1)[..., None] * (warm * np.array([1.03, .985, .92]) + (1 - warm) * np.array([.95, 1., 1.03])), 'stone_a', 88)
+save(normal(blur(height, .7), .62), 'stone_n', 88)
+rough = np.clip(.8 + .05 * mid + .12 * crack + .1 * pits - .05 * big, 0, 1)
 # ---- metal: brushed bronze with verdigris in the low spots
-br, blot = noise(N, .7, 6, (.12, 3)), noise(N, 1.9, 2)
-pat = np.clip((blot + .4 * noise(N, 1.0, 8) - 1.5) * 1.2, 0, 1)[..., None]
+br, blot = noise(N, .8, 6, (.12, 3)), noise(N, 1.9, 2)
+pat = np.clip((blot + .4 * noise(N, 1.0, 8) - 1.55) * 1.2, 0, 1)[..., None]
 base = (.92 + .025 * br + .03 * blot)[..., None] * np.array([1., .8, .52])
 save(base * (1 - pat) + pat * np.array([.36, .62, .55]) * (.8 + .1 * mid[..., None]), 'metal_a')
 save(normal(.2 * br + .5 * pat[..., 0], .14), 'metal_n', 90)
 mr = np.clip(.34 + .07 * br + .4 * pat[..., 0], 0, 1)
 # packed: R stone rough, G metal rough, B metalness of the metal set
-save(np.stack([rough, mr, 1 - .8 * pat[..., 0]], -1), 'rough', 90)
+save(np.stack([rough, mr, 1 - .8 * pat[..., 0]], -1), 'rough', 80)
+
+# ---- cloth: a plain weave, over and under
+W = 256; wy, wx = np.mgrid[0:W, 0:W] / W * 2 * np.pi * 12; ov = np.sin(wx) * np.sin(wy) > 0; warp_, weft = np.abs(np.sin(wx / 1)) ** .6, np.abs(np.sin(wy / 1)) ** .6
+save(normal(blur(np.where(ov, warp_ * (.6 + .4 * weft), weft * (.6 + .4 * warp_)) * 2.4 + .25 * noise(W, .5, 20), .6), .6), 'cloth_n', 88)
 
 # ---- floor disc mask: R bronze inlay, G groove height, B emissive glyphs. Glyph alphabet is invented here.
 S = 2048

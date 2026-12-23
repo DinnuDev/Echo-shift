@@ -22,9 +22,9 @@ Phones only allow motion, microphone, camera and offline play on **https** (or l
 ## Test it
 
 ```bash
-npm test                          # 82 unit tests (Vitest)
+npm test                          # 94 unit tests (Vitest)
 npx playwright install chromium   # once
-npm run build && npm run test:e2e # 10 browser tests (Playwright)
+npm run build && npm run test:e2e # 11 browser tests (Playwright)
 ```
 
 To use a browser that's already installed, set `CHROME_PATH`. Results from the last run are in [docs/TESTING.md](docs/TESTING.md), with a checklist for physical phones.
@@ -45,7 +45,7 @@ After deploying, check that: the menu loads over https; the menu footer says "Re
 |---|---|---|
 | Walk | W A S D or arrows | Left side of the screen, or tilt (Settings) |
 | Look | Drag, or click to lock the mouse | Drag on the right |
-| Jump, glide | Space (hold to glide after chapter three) | Arrow button |
+| Jump, climb, glide | Space (keep running at a ledge to climb it; hold to glide after chapter three) | Arrow button |
 | Sprint | Shift | Stick at its edge |
 | Interact, charge | F, held to charge | Ring button, held to charge |
 | Energy pulse | X | Shake, pulse button, or double tap |
@@ -101,6 +101,13 @@ What each browser is documented to offer. **None of this has been confirmed on p
 - **Releasing:** raise `version` in `package.json` and merge to `main`. Prefer one merge to several uploads, because each push is a release.
 
 ## What's new
+
+### 1.3
+**Movement.** Speed, turning and the camera now follow springs, so they respond at once but never jerk. AURA builds up to a sprint, skids on a hard turn, climbs ledges she just misses, and rolls out of a long fall. Her feet are placed by inverse kinematics and stay planted instead of sliding.
+
+**Models.** Everything was remade in Blender in two versions. Computers get the dense set: about 590,000 triangles across all models, with AURA alone at about 110,000. Phones, distant scenery and reflections use a light set of about 95,000. The dense set downloads in the background after the game has started, and phones never fetch it.
+
+**Light and surfaces.** New stone, metal and cloth textures, contact shading, sunlight through leaves, grass that parts around AURA's feet, dust under them, and a final colour pass.
 
 ### 1.2
 
