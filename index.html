@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Echo Shift</title>
+<meta name="claude:search" content="Echo Shift is a third-person 3D puzzle adventure game played in the browser. The player guides AURA, an explorer in a pale suit with an orange scarf, through five ruined science-fiction chambers, solving tilt, rotation, rhythm, pitch, drawing and light puzzles. Dark, cinematic, glowing stone and bronze architecture. Works with keyboard and mouse or touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A third-person puzzle adventure that listens, leans and turns with your phone. The world responds to you.">
+<meta name="theme-color" content="#0a1416">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#0a1416;color:#efe6d2;overflow:hidden}#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;font:18px/1.5 Forum,Georgia,serif;padding:24px;text-align:center;z-index:9}#boot b{font-size:clamp(36px,8vw,64px);font-weight:400}#boot span{width:min(240px,60vw);height:2px;background:#efe6d233}#boot i{display:block;height:100%;background:#7fe0d0;transform:scaleX(0);transform-origin:left;transition:transform .3s}</style>
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<div id="ui"></div>
+<div id="boot" role="status"><b>Echo Shift</b><span><i id="bar"></i></span></div>
+<noscript>Echo Shift needs JavaScript to run.</noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
